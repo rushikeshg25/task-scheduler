@@ -11,13 +11,13 @@ func TestPriorityQueue(t *testing.T) {
 
 	now := time.Now()
 
-	t1 := NewBaseTask("t1", 10, func(ctx context.Context) error { return nil })
+	t1 := NewBaseTask("t1", 10, func(context.Context) error { return nil })
 	t1.ScheduledAt = now.Add(100 * time.Millisecond)
 
-	t2 := NewBaseTask("t2", 1, func(ctx context.Context) error { return nil })
+	t2 := NewBaseTask("t2", 1, func(context.Context) error { return nil })
 	t2.ScheduledAt = now.Add(10 * time.Millisecond)
 
-	t3 := NewBaseTask("t3", 20, func(ctx context.Context) error { return nil })
+	t3 := NewBaseTask("t3", 20, func(context.Context) error { return nil })
 	t3.ScheduledAt = now.Add(100 * time.Millisecond)
 
 	pq.Push(t1)

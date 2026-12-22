@@ -58,7 +58,7 @@ type tickMsg time.Time
 
 type model struct {
 	scheduler *scheduler.Scheduler
-	stats     scheduler.SchedulerStats
+	stats     scheduler.Stats
 	logs      []string
 	viewport  viewport.Model
 	spinner   spinner.Model

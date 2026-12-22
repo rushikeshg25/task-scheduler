@@ -69,7 +69,7 @@ func TestPanicDoesNotLoseWorker(t *testing.T) {
 		t.Fatal("lost worker")
 	}
 }
-func TestConcurrentStartStop(t *testing.T) {
+func TestConcurrentStartStop(_ *testing.T) {
 	s := NewScheduler(1)
 	var wg sync.WaitGroup
 	for i := 0; i < 20; i++ {
@@ -77,4 +77,18 @@ func TestConcurrentStartStop(t *testing.T) {
 		go func() { defer wg.Done(); s.Start(); s.Stop() }()
 	}
 	wg.Wait()
+}
+
+func TestRejectInvalidCustomTask(t *testing.T) {
+	type customTask struct{ BaseTask }
+	s := NewScheduler(1)
+	defer s.Stop()
+	var task *customTask
+	if s.Schedule(task) {
+		t.Fatal("accepted nil custom task")
+	}
+	task = &customTask{BaseTask{ID: "custom", Interval: -time.Second}}
+	if s.Schedule(task) || s.GetStats().QueueSize != 0 {
+		t.Fatal("queued a task with a negative interval")
+	}
 }

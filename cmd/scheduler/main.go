@@ -1,3 +1,4 @@
+// Command scheduler runs the interactive task dashboard.
 package main
 
 import (
@@ -33,22 +34,22 @@ func main() {
 
 	for i := 1; i <= 5; i++ {
 		id := fmt.Sprintf("boot-task-%d", i)
-		s.Schedule(scheduler.NewBaseTask(id, 10, func(ctx context.Context) error {
+		s.Schedule(scheduler.NewBaseTask(id, 10, func(_ context.Context) error {
 			time.Sleep(time.Duration(i*200) * time.Millisecond)
 			return nil
 		}))
 	}
 
-	s.Schedule(scheduler.NewBaseTask("cleanup", 5, func(ctx context.Context) error {
+	s.Schedule(scheduler.NewBaseTask("cleanup", 5, func(_ context.Context) error {
 		time.Sleep(2 * time.Second)
 		return nil
 	}).WithDelay(5 * time.Second))
 
-	s.Schedule(scheduler.NewBaseTask("heartbeat", 1, func(ctx context.Context) error {
+	s.Schedule(scheduler.NewBaseTask("heartbeat", 1, func(_ context.Context) error {
 		return nil
 	}).WithPeriodic(3 * time.Second))
 
-	s.Schedule(scheduler.NewBaseTask("unstable-service", 1, func(ctx context.Context) error {
+	s.Schedule(scheduler.NewBaseTask("unstable-service", 1, func(_ context.Context) error {
 		time.Sleep(500 * time.Millisecond)
 		return fmt.Errorf("connection reset")
 	}).WithRetry(5))

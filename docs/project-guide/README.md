@@ -8,7 +8,7 @@ This Go project runs delayed, periodic and retrying functions through an in-memo
 
 ## Run it
 
-From the repository root, with Go 1.24.6 or a compatible newer toolchain ([go.mod:3](../../go.mod#L3)) and an interactive terminal:
+From the repository root, with Go 1.26.0 or a compatible newer toolchain ([go.mod:3](../../go.mod#L3)) and an interactive terminal:
 
 ```bash
 go run ./cmd/scheduler

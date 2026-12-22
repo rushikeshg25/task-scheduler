@@ -1,3 +1,4 @@
+// Package scheduler dispatches timed tasks to a bounded pool of workers.
 package scheduler
 
 import (
@@ -16,6 +17,7 @@ type dispatcher struct {
 	cancel           context.CancelFunc
 }
 
+// NewDispatcher connects a queue to a worker pool without starting it.
 func NewDispatcher(queue TaskQueue, pool WorkerPool) Dispatcher {
 	ctx, cancel := context.WithCancel(context.Background())
 	return &dispatcher{
