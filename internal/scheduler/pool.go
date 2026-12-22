@@ -24,6 +24,7 @@ type workerPool struct {
 	tasksFailed    int64
 }
 
+// NewWorkerPool allocates workers that begin processing on Start.
 func NewWorkerPool(workerCount int) WorkerPool {
 	if workerCount < 1 {
 		workerCount = 1

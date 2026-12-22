@@ -5,6 +5,7 @@ import (
 	"time"
 )
 
+// HandleTaskLifecycle requeues periodic successes and retryable failures.
 func HandleTaskLifecycle(q TaskQueue, task ITask) {
 	bt, ok := task.(*BaseTask)
 	if !ok {

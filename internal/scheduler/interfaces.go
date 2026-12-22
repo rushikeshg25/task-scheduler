@@ -5,6 +5,7 @@ import (
 	"time"
 )
 
+// ITask defines the scheduling metadata and callbacks for a unit of work.
 type ITask interface {
 	GetID() string
 	GetPriority() int
@@ -15,6 +16,7 @@ type ITask interface {
 	OnSuccess()
 }
 
+// TaskQueue stores tasks in execution order.
 type TaskQueue interface {
 	Push(task ITask)
 	Pop() ITask
@@ -22,13 +24,15 @@ type TaskQueue interface {
 	Len() int
 }
 
+// WorkerStats describes the current assignment of one worker.
 type WorkerStats struct {
 	ID            int
 	Status        string
 	CurrentTaskID string
 }
 
-type SchedulerStats struct {
+// Stats reports activity across the queue and worker pool.
+type Stats struct {
 	QueueSize      int
 	WorkerCount    int
 	Workers        []WorkerStats
@@ -36,6 +40,7 @@ type SchedulerStats struct {
 	TasksFailed    int64
 }
 
+// WorkerPool executes submitted tasks and reports their outcomes.
 type WorkerPool interface {
 	Start(ctx context.Context)
 	Stop()
@@ -45,6 +50,7 @@ type WorkerPool interface {
 	GetCounters() (completed, failed int64)
 }
 
+// Dispatcher forwards ready tasks from the queue to workers.
 type Dispatcher interface {
 	Start()
 	Stop()

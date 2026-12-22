@@ -19,7 +19,7 @@ func TestSchedulerIntegration(t *testing.T) {
 	executed := make(map[string]bool)
 	var mu sync.Mutex
 
-	s.Schedule(NewBaseTask("immediate", 1, func(ctx context.Context) error {
+	s.Schedule(NewBaseTask("immediate", 1, func(context.Context) error {
 		mu.Lock()
 		executed["immediate"] = true
 		mu.Unlock()
@@ -27,7 +27,7 @@ func TestSchedulerIntegration(t *testing.T) {
 		return nil
 	}))
 
-	s.Schedule(NewBaseTask("delayed", 1, func(ctx context.Context) error {
+	s.Schedule(NewBaseTask("delayed", 1, func(context.Context) error {
 		mu.Lock()
 		executed["delayed"] = true
 		mu.Unlock()
@@ -35,7 +35,7 @@ func TestSchedulerIntegration(t *testing.T) {
 		return nil
 	}).WithDelay(100 * time.Millisecond))
 
-	s.Schedule(NewBaseTask("periodic", 1, func(ctx context.Context) error {
+	s.Schedule(NewBaseTask("periodic", 1, func(context.Context) error {
 		mu.Lock()
 		if !executed["periodic"] {
 			executed["periodic"] = true
@@ -75,7 +75,7 @@ func TestRetryLogic(t *testing.T) {
 	retryCount := 0
 	var mu sync.Mutex
 
-	s.Schedule(NewBaseTask("retry-task", 1, func(ctx context.Context) error {
+	s.Schedule(NewBaseTask("retry-task", 1, func(context.Context) error {
 		mu.Lock()
 		retryCount++
 		if retryCount == 3 {

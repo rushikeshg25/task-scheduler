@@ -4,7 +4,7 @@
 
 | Language or runtime | Version | Pinned at |
 | --- | --- | --- |
-| Go | `go 1.24.6` directive; no separate toolchain directive. | [go.mod:3](../../go.mod#L3) |
+| Go | `go 1.26.0` directive; no separate toolchain directive. | [go.mod:3](../../go.mod#L3) |
 | Module | `github.com/rushikeshg25/task-scheduler`. | [go.mod:1](../../go.mod#L1) |
 
 ## Frameworks and major libraries
@@ -17,7 +17,7 @@
 | Go `container/heap` | Bundled with Go toolchain. | Priority queue heap operations. | [go.mod:3](../../go.mod#L3), [queue.go:4](../../internal/scheduler/queue.go#L4) |
 | Go `context`, `sync`, `sync/atomic`, `time` | Bundled with Go toolchain. | Cancellation, locks, wait groups, counters and polling. | [go.mod:3](../../go.mod#L3), [pool.go:3](../../internal/scheduler/pool.go#L3), [dispatcher.go:3](../../internal/scheduler/dispatcher.go#L3) |
 
-All third-party entries are marked `// indirect` in the manifest, including the three libraries directly imported by the command; the import sites above establish actual usage. The rest of the manifest contains terminal/color/text/platform support dependencies ([go.mod:5](../../go.mod#L5)).
+The three terminal UI libraries are direct module requirements.
 
 ## Data and infrastructure
 

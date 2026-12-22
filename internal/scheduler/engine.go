@@ -3,9 +3,11 @@ package scheduler
 import (
 	"context"
 	"log"
+	"reflect"
 	"sync"
 )
 
+// Scheduler owns a task queue, dispatcher and worker pool.
 type Scheduler struct {
 	done             chan struct{}
 	mu               sync.Mutex
@@ -18,6 +20,7 @@ type Scheduler struct {
 	cancel           context.CancelFunc
 }
 
+// NewScheduler creates a new scheduler with at least one worker.
 func NewScheduler(workerCount int) *Scheduler {
 	if workerCount < 1 {
 		workerCount = 1
@@ -43,6 +46,7 @@ func NewScheduler(workerCount int) *Scheduler {
 	}
 }
 
+// Start begins processing queued tasks once.
 func (s *Scheduler) Start() {
 	s.mu.Lock()
 	defer s.mu.Unlock()
@@ -55,6 +59,7 @@ func (s *Scheduler) Start() {
 	log.Println("Scheduler started (Modular)")
 }
 
+// Stop cancels running work and waits for workers to exit.
 func (s *Scheduler) Stop() {
 	s.mu.Lock()
 	if s.stopped {
@@ -75,23 +80,32 @@ func (s *Scheduler) Stop() {
 func (s *Scheduler) Schedule(task ITask) bool {
 	s.mu.Lock()
 	defer s.mu.Unlock()
-	if bt, ok := task.(*BaseTask); ok && bt == nil {
+	if s.stopped || task == nil {
 		return false
 	}
-	if s.stopped || task == nil || task.GetID() == "" || s.ids[task.GetID()] {
+	value := reflect.ValueOf(task)
+	switch value.Kind() {
+	case reflect.Pointer, reflect.Map, reflect.Func, reflect.Chan, reflect.Slice:
+		if value.IsNil() {
+			return false
+		}
+	}
+	id := task.GetID()
+	if id == "" || s.ids[id] || task.GetInterval() < 0 {
 		return false
 	}
-	if bt, ok := task.(*BaseTask); ok && (bt == nil || bt.Fn == nil || bt.Interval < 0 || bt.RetryLimit < 0) {
+	if bt, ok := task.(*BaseTask); ok && (bt.Fn == nil || bt.RetryLimit < 0) {
 		return false
 	}
-	s.ids[task.GetID()] = true
+	s.ids[id] = true
 	s.queue.Push(task)
 	return true
 }
 
-func (s *Scheduler) GetStats() SchedulerStats {
+// GetStats reports queue depth, worker state and task counts.
+func (s *Scheduler) GetStats() Stats {
 	completed, failed := s.pool.GetCounters()
-	return SchedulerStats{
+	return Stats{
 		QueueSize:      s.queue.Len(),
 		WorkerCount:    len(s.pool.GetStats()),
 		Workers:        s.pool.GetStats(),

@@ -1,13 +1,14 @@
+version: "2"
 linters:
   enable:
     - errcheck
-    - gosimple
     - govet
     - staticcheck
     - unused
     - revive
-    - gofmt
     - misspell
-
+formatters:
+  enable:
+    - gofmt
 run:
   timeout: 5m

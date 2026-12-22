@@ -10,6 +10,8 @@ type queuedTask struct {
 	ITask
 	sequence uint64
 }
+
+// TaskHeap orders by due time, then priority, then insertion sequence.
 type TaskHeap []*queuedTask
 
 func (h TaskHeap) Len() int { return len(h) }
@@ -28,11 +30,13 @@ func (h TaskHeap) Swap(i, j int) {
 	h[i], h[j] = h[j], h[i]
 }
 
+// Push appends the entry supplied by container/heap.
 func (h *TaskHeap) Push(x interface{}) {
 	item := x.(*queuedTask)
 	*h = append(*h, item)
 }
 
+// Pop removes the last entry after container/heap reorders it.
 func (h *TaskHeap) Pop() interface{} {
 	old := *h
 	n := len(old)
@@ -41,12 +45,14 @@ func (h *TaskHeap) Pop() interface{} {
 	return item
 }
 
+// PriorityQueue serializes access to the task heap.
 type PriorityQueue struct {
 	next uint64
 	mu   sync.Mutex
 	heap TaskHeap
 }
 
+// NewPriorityQueue creates an empty queue.
 func NewPriorityQueue() *PriorityQueue {
 	pq := &PriorityQueue{
 		heap: make(TaskHeap, 0),
@@ -55,6 +61,7 @@ func NewPriorityQueue() *PriorityQueue {
 	return pq
 }
 
+// Push schedules a non-nil task and records its insertion order.
 func (pq *PriorityQueue) Push(task ITask) {
 	pq.mu.Lock()
 	defer pq.mu.Unlock()
@@ -65,6 +72,7 @@ func (pq *PriorityQueue) Push(task ITask) {
 	heap.Push(&pq.heap, &queuedTask{task, pq.next})
 }
 
+// Pop removes the first task, even if it is not due yet.
 func (pq *PriorityQueue) Pop() ITask {
 	pq.mu.Lock()
 	defer pq.mu.Unlock()
@@ -74,6 +82,7 @@ func (pq *PriorityQueue) Pop() ITask {
 	return heap.Pop(&pq.heap).(*queuedTask).ITask
 }
 
+// Peak returns the next task without consuming it.
 func (pq *PriorityQueue) Peak() ITask {
 	pq.mu.Lock()
 	defer pq.mu.Unlock()
@@ -83,12 +92,14 @@ func (pq *PriorityQueue) Peak() ITask {
 	return pq.heap[0]
 }
 
+// Len reports the number of queued tasks.
 func (pq *PriorityQueue) Len() int {
 	pq.mu.Lock()
 	defer pq.mu.Unlock()
 	return pq.heap.Len()
 }
 
+// PopReady removes the next task only when due by now.
 func (pq *PriorityQueue) PopReady(now time.Time) ITask {
 	pq.mu.Lock()
 	defer pq.mu.Unlock()
